@@ -1,6 +1,8 @@
-use anyhow::{bail, Context, Result};
-use betteryam_runtime::device::{AdapterProfile, ColorOrder, DeviceAdapter, LedBackend};
-use std::{fs, path::Path};
+use anyhow::Result;
+use betteryam_runtime::{
+    device::{AdapterProfile, ColorOrder, DeviceAdapter, LedBackend},
+    sysfs_led::SysfsLeds,
+};
 
 const LED_COUNT: usize = 3;
 const CHANNEL_COUNT: usize = LED_COUNT * 3;
@@ -32,25 +34,7 @@ impl DeviceAdapter for YandexMicro {
     }
 
     fn create_led_backend(&self) -> Result<Box<dyn LedBackend>> {
-        if let Some(path) = LED_PATHS.iter().find(|path| !Path::new(path).exists()) {
-            bail!("Yandex Lite LED sysfs node is missing: {path}");
-        }
-        Ok(Box::new(Driver))
-    }
-}
-
-struct Driver;
-
-impl LedBackend for Driver {
-    fn show(&self, frame: &[u8]) -> Result<()> {
-        if frame.len() != CHANNEL_COUNT {
-            bail!("unexpected Yandex Lite LED frame length");
-        }
-        for (path, value) in LED_PATHS.iter().zip(frame) {
-            fs::write(path, value.to_string())
-                .with_context(|| format!("write Yandex Lite LED node {path}"))?;
-        }
-        Ok(())
+        Ok(Box::new(SysfsLeds::open("Yandex Lite", &LED_PATHS)?))
     }
 }
 
