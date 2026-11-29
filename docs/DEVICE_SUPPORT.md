@@ -12,9 +12,10 @@
 | `yandexmini` | 6 RGB-элементов | BGR | Поддерживается профилем | Нет |
 | `yandexmicro` (Station Lite) | 3 RGB-элемента | RGB | Не поддерживается | Нет |
 | `yandexmini3` (Station Mini 3) | 6 RGB-элементов | BGR | Не поддерживается | 4 цифры, 32 сегмента |
+| `yandexmini2` (Station Mini 2) | 6 RGB-элементов | RGB | Не поддерживается | Нет |
 
-Mini использует собственный I2C backend; Lite записывает значения в
-обнаруженные узлы sysfs; Mini 3 пишет кадр в framebuffer логотипа. Это детали
+Mini использует собственный I2C backend; Lite и Mini 2 записывают значения в
+узлы sysfs через общий backend `betteryam_runtime::sysfs_led::SysfsLeds`; Mini 3 пишет кадр в framebuffer логотипа. Это детали
 адаптеров, а не часть Lua API. Плагины должны использовать `device.led_count`
 и capabilities `led.ring.rgb` и `led.ring.<count>`, не предполагая число
 элементов или порядок каналов.
@@ -77,6 +78,32 @@ daemon собирается статическим `aarch64-unknown-linux-musl`,
   `false`.
 - **Недоступно:** `display`, `sensors.proximity`, `sensors.control`,
   `ipc.alarm`, `ipc.speech`, `bluetooth.power`.
+
+## Yandex Mini 2
+
+Daemon `yandexmini2` выбирается по hostname `yandex-mini2-XXXX` (manifest ID
+`yandex-mini2`). Проверено на YNDX-00021 (версия без часов): Amlogic A113 (AXG),
+Cortex-A53, ядро Linux 4.9 AArch64, Buildroot userland, `/` — read-only UBIFS.
+Daemon собирается статическим `aarch64-unknown-linux-musl`.
+
+- **LED ring:** `led.ring.rgb`, `led.ring.6`, `led.pattern.v1`. 18 узлов
+  `/sys/class/leds/mini2:{red,green,blue}:ring1..6/brightness` (0..255), кадр
+  пишется в порядке RGB. Без любого из узлов daemon не запускается. Прошивка
+  рисует свои анимации поверх кадра плагина.
+- **Часы:** adapter не подключает `ClockBackend`, `clock.*` равны `false`.
+  Узлов `mini2:white:clock*` на YNDX-00021 нет; версия с часами (YNDX-00020)
+  не проверялась.
+- **Сенсоры:** датчиков приближения и освещённости нет (`iio:device0` — АЦП
+  `meson-axg-saradc`), `sensors.*` равны `false`.
+- **Громкость:** ALSA control `Master` через `/usr/bin/amixer`.
+- **Аудио:** `/usr/bin/aplay`.
+- **Input:** `sar0_pad0` и `AML-AUGESOUND Headphones` через Linux input.
+- **Bluetooth:** `bluetooth.status`. Управление питанием недоступно: скрипта
+  `bsa_server_run.sh` в прошивке нет.
+- **Wi-Fi:** `wpa_cli` (`/usr/sbin`); `hostapd` нет, поэтому `wifi.ap` равна
+  `false`.
+- **Недоступно:** `clock.*`, `display`, `sensors.*`, `ipc.alarm`,
+  `ipc.speech`, `bluetooth.power`, `wifi.ap`.
 
 ## Добавление устройства
 

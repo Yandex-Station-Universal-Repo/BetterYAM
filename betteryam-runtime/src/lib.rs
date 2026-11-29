@@ -7,6 +7,7 @@ mod input;
 mod ipc;
 pub mod led;
 mod sensors;
+pub mod sysfs_led;
 mod volume;
 mod wifi;
 mod wifi_setup;

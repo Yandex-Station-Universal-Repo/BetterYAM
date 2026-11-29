@@ -241,6 +241,14 @@ dependencies = [
 ]
 
 [[package]]
+name = "betteryamd-yandexmini2"
+version = "0.1.0"
+dependencies = [
+ "anyhow",
+ "betteryam-runtime",
+]
+
+[[package]]
 name = "betteryamd-yandexmini3"
 version = "0.1.0"
 dependencies = [
